@@ -51,6 +51,12 @@
 
   "items": [
     {
+      "title": "V2.0 Patch Notes",
+      "image": "news/changelog-v2.0.png",
+      "link": "https://eclipseworks.org/",
+      "kind": "changelog"
+    },
+    {
       "title": "Gameplay Showcase",
       "image": "https://img.youtube.com/vi/P5baHfJl0fw/maxresdefault.jpg",
       "link": "https://www.youtube.com/watch?v=P5baHfJl0fw",
@@ -73,12 +79,6 @@
       "image": "https://img.youtube.com/vi/WKnXXNTTSwM/maxresdefault.jpg",
       "link": "https://youtu.be/WKnXXNTTSwM",
       "kind": "news"
-    },
-    {
-      "title": "Latest Changelog",
-      "image": "news/changelog-v1.1.2.png",
-      "link": "https://eclipseworks.org/",
-      "kind": "changelog"
     }
   ]
 }
