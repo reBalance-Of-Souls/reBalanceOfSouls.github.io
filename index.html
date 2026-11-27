@@ -350,6 +350,17 @@
     object-fit: cover;
     background: #000;
   }
+
+  /* -- Gameplay showcase (a YouTube item, not tied to a version panel) -- */
+  .showcase-strip img,
+  .showcase-strip iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    background: #000;
+  }
   /* Custom play button overlay */
   .vid-play {
     position: absolute;
@@ -686,6 +697,37 @@
     var btn = video.parentElement.querySelector('.vid-play');
     if (btn) btn.classList.remove('hidden');
   }
+</script>
+
+<!-- ════════════════ GAMEPLAY SHOWCASE ════════════════ -->
+<!-- Standalone. The trailer strip above swaps its source with the version tabs;
+     this band must not, so it is left out of that map entirely. -->
+<div class="trailer-strip showcase-strip">
+  <div class="trailer-title">Gameplay <span>Showcase</span></div>
+  <div class="video-wrap" id="showcase-wrap">
+    <img src="https://img.youtube.com/vi/P5baHfJl0fw/maxresdefault.jpg"
+         alt="Gameplay showcase" width="1280" height="720" loading="lazy">
+    <button class="vid-play" id="showcase-play" aria-label="Play the gameplay showcase"></button>
+  </div>
+</div>
+
+<script>
+  // Click-to-load facade: YouTube is only contacted once someone asks for the
+  // video, and the thumbnail + red play button match the trailer strip above.
+  (function () {
+    var btn = document.getElementById('showcase-play');
+    var wrap = document.getElementById('showcase-wrap');
+    if (!btn || !wrap) return;
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/P5baHfJl0fw?autoplay=1&rel=0';
+      f.title = 'Gameplay Showcase';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true;
+      wrap.innerHTML = '';
+      wrap.appendChild(f);
+    });
+  })();
 </script>
 
 <!-- ════════════════ VERSION NAV ════════════════ -->

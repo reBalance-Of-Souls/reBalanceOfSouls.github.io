@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReBalance of Souls – Zangetsu Tester Build Patch Notes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    background: #0a0a0a;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-header .game-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .site-header .game-title span { color: #e63030; }
+
+  /* ── Hero banner ── */
+  .hero {
+    position: relative;
+    background: #0a0a0a;
+    padding: 48px 32px 40px;
+    border-bottom: 3px solid #e63030;
+    overflow: hidden;
+  }
+  /* Looping GIF background */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0a0a0a url("hero-poster.webp") center / cover no-repeat;
+    z-index: 0;
+  }
+  /* Looping hero video, replacing the old 43 MB GIF. The selector is scoped to
+     .hero > video so it outranks the ".hero > *" content rule further down,
+     which would otherwise lift the video above the text. */
+  .hero > video.hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+    pointer-events: none;
+    border: 0;
+  }
+  /* Dark overlay so hero text stays readable over the animation */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.55) 60%, rgba(10,10,10,0.35) 100%);
+    z-index: 1;
+  }
+  .hero > * { position: relative; z-index: 2; }
+  .hero-tag {
+    display: inline-block;
+    background: #e63030;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.2;
+    max-width: 700px;
+  }
+  /* Hero logo — save the logo as logo.webp next to this page */
+  .hero-logo {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    margin-bottom: 8px;
+    /* Drops the logo's black background so only the red lettering shows,
+       blending it into the animated banner behind it */
+    mix-blend-mode: screen;
+  }
+  .hero-meta {
+    color: #888;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .hero-meta span { color: #ccc; margin-right: 20px; }
+
+  /* ── Content wrapper ── */
+  .content {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── Section headers ── */
+  .section-header {
+    font-size: 20px;
+    font-weight: 800;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 8px;
+    margin: 44px 0 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Character block ── */
+  .char-name {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 32px 0 4px;
+  }
+  .char-name .credit {
+    font-size: 12px;
+    font-weight: 400;
+    color: #777;
+    margin-left: 8px;
+  }
+
+  .stage-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: #1a1a1a;
+    display: inline-block;
+    padding: 2px 10px;
+    margin: 10px 0 6px;
+    letter-spacing: 0.5px;
+  }
+
+  ul.changes {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 4px 0;
+  }
+  ul.changes li {
+    padding: 5px 0 5px 18px;
+    position: relative;
+    border-bottom: 1px solid #ececec;
+    font-size: 14.5px;
+  }
+  ul.changes li:last-child { border-bottom: none; }
+  ul.changes li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #e63030;
+    font-weight: 900;
+  }
+
+  /* ── Developer Notes ── */
+  .dev-notes {
+    background: #f0f0f0;
+    border-left: 3px solid #e63030;
+    padding: 14px 18px;
+    margin: 12px 0 8px;
+    font-size: 14px;
+    color: #333;
+  }
+  .dev-notes-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #e63030;
+    margin-bottom: 6px;
+  }
+
+  /* ── Warning / nerf pill ── */
+  .tag-nerf  { background: #fde8e8; color: #b00; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .tag-buff  { background: #e8f5e9; color: #1a7a2a; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .tag-fix   { background: #e8eaf6; color: #3949ab; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .tag-rework{ background: #fff3e0; color: #e65100; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+
+  /* ── Split tags (Fix/Nerf · Fix/Buff) — diagonal "/" cut ── */
+  .tag-fix-nerf,
+  .tag-fix-buff {
+    display: inline-flex;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* Left half: full rectangle — no clip, just extra right padding for the overlap zone */
+  .tag-fix-nerf .half-l,
+  .tag-fix-buff  .half-l {
+    background: #e8eaf6;
+    color: #3949ab;
+    padding: 2px 12px 2px 5px;
+  }
+  /* Right half: overlaps left by 7px and clips its own diagonal left edge, sits on top */
+  .tag-fix-nerf .half-r  { background: #fde8e8; color: #b00;    padding: 2px 5px 2px 12px; margin-left: -7px; clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%); position: relative; z-index: 1; }
+  .tag-fix-buff  .half-r { background: #e8f5e9; color: #1a7a2a; padding: 2px 5px 2px 12px; margin-left: -7px; clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%); position: relative; z-index: 1; }
+
+  /* ── Known issues list inside Developer's Notes ── */
+  .dev-notes ol {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+  .dev-notes ol li { padding: 2px 0; }
+
+  /* ── Team / credits ── */
+  .team-section {
+    background: #0a0a0a;
+    border-top: 3px solid #e63030;
+    padding: 44px 24px 48px;
+  }
+  .team-inner { max-width: 820px; margin: 0 auto; }
+  .team-section h2 {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #222;
+    padding-bottom: 10px;
+  }
+  .team-section .team-sub {
+    color: #777;
+    font-size: 12.5px;
+    margin: 8px 0 22px;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .team-grid { grid-template-columns: 1fr; } }
+  .team-role {
+    background: #111;
+    border: 1px solid #222;
+    border-left: 3px solid #e63030;
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .team-role.team-wide { grid-column: 1 / -1; }
+  .team-role h3 {
+    color: #e63030;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .team-role ul { list-style: none; padding: 0; margin: 0; }
+  .team-role li { color: #ddd; font-size: 14px; padding: 3px 0; }
+  .team-role.team-wide ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+  }
+  .hero-meta a {
+    color: #e63030;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(230,48,48,0.45);
+  }
+  .hero-meta a:hover { color: #fff; border-bottom-color: #fff; }
+
+  /* ── Footer ── */
+  footer {
+    background: #0a0a0a;
+    color: #555;
+    font-size: 12px;
+    text-align: center;
+    padding: 24px;
+    margin-top: 40px;
+  }
+  footer span { color: #e63030; }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 28px 0;
+  }
+
+  /* ── Download button ── */
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e63030;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 4px;
+    margin-top: 22px;
+    transition: background 0.15s ease;
+  }
+  .download-btn:hover { background: #c41f1f; }
+  .download-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* ── Trailer strip ── */
+  .trailer-strip {
+    background: #0a0a0a;
+    padding: 36px 24px 44px;
+    border-bottom: 3px solid #e63030;
+    text-align: center;
+  }
+  .trailer-strip .trailer-title {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .trailer-strip .trailer-title span { color: #e63030; }
+  .video-wrap {
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #222;
+  }
+  .trailer-strip video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+
+  /* -- Gameplay showcase (a YouTube item, not tied to a version panel) -- */
+  .showcase-strip img,
+  .showcase-strip iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    background: #000;
+  }
+  /* Custom play button overlay */
+  .vid-play {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(0,0,0,0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+  }
+  .vid-play:hover { background: rgba(0,0,0,0.1); }
+  .vid-play::before {
+    content: "";
+    width: 76px;
+    height: 76px;
+    background: #e63030;
+    border-radius: 50%;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .vid-play::after {
+    content: "";
+    position: absolute;
+    border-style: solid;
+    border-width: 14px 0 14px 24px;
+    border-color: transparent transparent transparent #fff;
+    margin-left: 5px;
+    pointer-events: none;
+  }
+  .vid-play:hover::before { transform: scale(1.08); background: #c41f1f; }
+  .vid-play.hidden { display: none; }
+
+  /* ── Character portrait header ── */
+  .char-header {
+    display: flex;
+    align-items: stretch;
+    margin: 36px 0 4px;
+    background: #0a0a0a;
+    border-left: 4px solid #e63030;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .char-portrait-wrap {
+    width: 250px;
+    height: 250px;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    background: #111;
+  }
+  .char-portrait-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    position: absolute;
+    top: 0; left: 0;
+    display: block;
+    filter: brightness(0.95);
+  }
+  .char-header-info {
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+  }
+  .char-header .char-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0;
+  }
+  .char-header .char-name .credit {
+    font-size: 12px;
+    font-weight: 400;
+    color: #999;
+    margin-left: 8px;
+  }
+
+  /* ── Version tabs ── */
+  .version-nav {
+    background: #111;
+    border-bottom: 1px solid #222;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 24px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .version-tab {
+    background: none;
+    border: none;
+    color: #999;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 8px 22px 10px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .version-tab:hover { color: #fff; }
+  .version-tab.active { color: #fff; border-bottom-color: #e63030; }
+  .version-tab .tab-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #777;
+    letter-spacing: 0.5px;
+    text-transform: none;
+  }
+  .version-panel { display: none; }
+  .version-panel.active { display: block; }
+
+  /* ── Patch banner ── */
+  .patch-banner {
+    background: #0a0a0a;
+    color: #fff;
+    border-left: 4px solid #e63030;
+    padding: 18px 20px;
+    margin: 8px 0 28px;
+    border-radius: 2px;
+  }
+  .patch-banner h2 {
+    font-size: 22px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .patch-banner .patch-date { color: #888; font-size: 12.5px; margin-top: 4px; }
+
+  /* ── Highlight cards ── */
+  .highlights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 18px 0 8px;
+  }
+  @media (max-width: 640px) { .highlights { grid-template-columns: 1fr; } }
+  .highlight-card {
+    background: #0a0a0a;
+    color: #ccc;
+    border: 1px solid #222;
+    border-top: 3px solid #e63030;
+    border-radius: 4px;
+    padding: 16px 18px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .highlight-card .hl-kicker {
+    color: #e63030;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .highlight-card h3 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  /* ── Compare toggle ── */
+  .compare-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f0f0f0;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 26px 0 6px;
+    position: sticky;
+    top: 70px;
+    z-index: 40;
+  }
+  @media (max-width: 640px) { .compare-bar { position: static; } }
+  .compare-bar .compare-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #555;
+  }
+  .compare-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #444;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  .compare-btn:hover { border-color: #e63030; }
+  .compare-btn.active { background: #e63030; border-color: #e63030; color: #fff; }
+  .compare-hint { font-size: 12px; color: #777; flex-basis: 100%; }
+
+  /* Compare blocks are hidden by default; the panel's active mode class reveals one.
+     .cmp-v11 = "vs V1.1", .cmp-v10 = "vs V1.0", .cmp-vanilla = "vs unmodded game".
+     A plain .cmp block (no mode class) always shows. */
+  .cmp-v11, .cmp-v10, .cmp-vanilla { display: none; }
+  .version-panel.cmp-mode-v11 .cmp-v11 { display: block; }
+  .version-panel.cmp-mode-v10 .cmp-v10 { display: block; }
+  .version-panel.cmp-mode-vanilla .cmp-vanilla { display: block; }
+
+  /* ── Reverted entries (vanilla view) ── */
+  .tag-reverted {
+    background: #eee;
+    color: #666;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  ul.changes li.reverted-line { color: #999; }
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="game-title">BLEACH <span>re<sup>BALANCE</sup>OF SOULS</span></div>
+  <div style="color:#888;font-size:12px;letter-spacing:1px">TESTER BUILD</div>
+</header>
+
+<div class="content">
+
+  <div class="patch-banner">
+    <div style="font-size:19px;font-weight:800;letter-spacing:0.5px">ZANGETSU &mdash; TESTER BUILD</div>
+    <div class="patch-date">11 September 2026 &middot; everything since the last Zangetsu release</div>
+    <div style="margin-top:10px;color:#ccc;font-size:13.5px">
+      The headline item: <strong style="color:#fff">15 Story Mode arenas are now selectable in Versus</strong>.
+      Everything below is new since the build you are currently on.
+    </div>
+  </div>
+
+  <!-- ══════════════ STAGES ══════════════ -->
+  <div class="section-header">New Stages</div>
+
+  <div class="char-header"><div class="char-header-info"><div class="char-name">Story Arena Map Pack <span class="credit">Stage work by the map team &middot; merged by Bergen</span></div></div></div>
+
+  <div class="cmp">
+    <div class="stage-label">[15 New Versus Stages]</div>
+    <ul class="changes">
+      <li>Fifteen arenas that previously only appeared in Story Mode are now selectable in Versus. The stage carousel goes from 32 to 47.</li>
+    </ul>
+
+    <div class="stage-label">[Hueco Mundo]</div>
+    <ul class="changes">
+      <li>Las Noches, Outside the Fifth Tower</li>
+      <li>Above Las Noches' Canopy</li>
+      <li>Las Noches, Pillar Corridor</li>
+      <li>Las Noches, Glass Floor Chamber</li>
+      <li>Las Noches, Tiled Arena</li>
+      <li>Las Noches, Noveno Tower</li>
+      <li>Las Noches, Frozen Tower<br>
+          <small style="color:#777">&rarr; the game's own Japanese calls this one Aaroniero's room after it is destroyed. Shout if the label should change.</small></li>
+      <li>Las Noches, Walled Chamber</li>
+      <li>Las Noches, Destroyed Laboratory</li>
+    </ul>
+
+    <div class="stage-label">[Karakura Town]</div>
+    <ul class="changes">
+      <li>Outside Urahara Shop &mdash; Day</li>
+      <li>Outside Urahara Shop &mdash; Evening</li>
+      <li>Outside Urahara Shop &mdash; Night</li>
+    </ul>
+
+    <div class="stage-label">[Soul Society &amp; Other]</div>
+    <ul class="changes">
+      <li>West Gate of the Seireitei</li>
+      <li>Inner World, Flooded</li>
+      <li>Wasteland</li>
+    </ul>
+
+    <div class="stage-label">[Known limits &mdash; please test]</div>
+    <ul class="changes">
+      <li>These are real Story Mode backdrops, not purpose-built arenas. They were authored for a camera, not for two fighters.<br>
+          <small style="color:#777">&rarr; please report ring-outs, falling through the floor, and camera clipping. <strong>Above Las Noches' Canopy</strong> and <strong>Inner World, Flooded</strong> are the two most likely to have trouble.</small></li>
+      <li>No scrolling background on the character select / loading screen for these fifteen. The stage select tile and the name are correct.</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════ ZANGETSU ══════════════ -->
+  <div class="section-header">Character Adjustments and Changes</div>
+
+  <div class="char-header"><div class="char-header-info"><div class="char-name">Zangetsu <span class="credit">Changes by Bergen</span></div></div></div>
+
+  <div class="cmp">
+
+    <div class="stage-label">[All Forms]</div>
+    <ul class="changes">
+      <li>SP2 lunge slow motion: +15% &rarr; <strong>+21%</strong>.</li>
+      <li>SP1 gauge value cap raised: Base and Evolution 900 &rarr; 1200, Reawakening 1200 &rarr; 1500.</li>
+      <li>Flashstep follow-up window removed from 6 Step Attack 2 / Tilt nodes.<br>
+          <small style="color:#777">&rarr; this is what let Step Attack 2 chain into another step attack chain, and the likely cause of the reverse action working during them. Only 6 of the 19 nodes in that family had it, so it was residue rather than something authored.</small></li>
+      <li>The reverse action is now explicitly blocked during flashstep follow up.</li>
+    </ul>
+
+    <div class="stage-label">[Initial Stage]</div>
+    <ul class="changes">
+      <li><strong>New move: Signature 2.</strong><br>
+          <small style="color:#777">&rarr; reachable from a successful grab, and perfect hoho. Gives a lot of fighting spirit in exchange for damage.</small></li>
+      <li>Tilt forward travel: 65% &rarr; 100% of the animation's own movement.</li>
+      <li>Tilt follow-up hitstun: 30 &rarr; 40.</li>
+      <li>The last hit of the flash step follow up chain recovery shortened &mdash; down 75 &rarr; 49 frames, up 61 &rarr; 48. Cancel and combo windows moved with them.</li>
+    </ul>
+
+    <div class="stage-label">[Evolution]</div>
+    <ul class="changes">
+      <li><strong>Signature 2 new move.</strong><br>
+          <small style="color:#777">&rarr; same as base, but gives a moon stack/level instead of fighting spirit.</small></li>
+      <li>Tilt up/down recovery: 119 &rarr; 90 frames.</li>
+      <li>Dash attack guardstun: 25 normal / 33 enhanced &rarr; <strong>32 on both</strong>.<br>
+          <small style="color:#777">&rarr; normal and enhanced were never meant to differ here.</small></li>
+      <li>Removed ghost hitbox on the getsugas from Signature 1.</li>
+      <li>Light 2 into Light 3 combo window tightened on the <em>enhanced</em> variant as well: f26&ndash;34 &rarr; f26&ndash;31.<br>
+          <small style="color:#777">&rarr; the normal variant already had this. The enhanced twin was missed.</small></li>
+    </ul>
+
+    <div class="stage-label">[Reawakening]</div>
+    <ul class="changes">
+      <li>New attack added in enhanced state to flashstep follow up chain.</li>
+      <li>Hakugeki: slow motion 0.88 &rarr; 1.21 (+38%).</li>
+      <li>Dash attack guardstun: 25 normal / 33 enhanced &rarr; <strong>32 on both</strong>.</li>
+      <li>Removed ghost hitbox on the getsugas from Signature 1.</li>
+      <li>Light 2 into Light 3 combo window tightened on the <em>enhanced</em> variant as well: f26&ndash;34 &rarr; f26&ndash;31.</li>
+    </ul>
+
+  </div>
+
+  <!-- ══════════════ STABILITY ══════════════ -->
+  <div class="section-header">Crashes &amp; Stability</div>
+
+  <div class="char-header"><div class="char-header-info"><div class="char-name">Crash Fixes <span class="credit">Fixes by Bergen</span></div></div></div>
+
+  <div class="cmp">
+    <div class="stage-label">[Fixed]</div>
+    <ul class="changes">
+      <li><strong>Versus character select crash.</strong> Entering Versus crashed on the added roster slot.<br>
+          <small style="color:#777">&rarr; one patch row was still pointing at an address from an older build layout, so it jumped into the middle of unrelated code and never came back. Found by bisect after 26 launches.</small></li>
+      <li><strong>Pause menu crash in battle.</strong> Opening the pause menu crashed, reproducibly.<br>
+          <small style="color:#777">&rarr; the same class of bug from the other direction &mdash; a patch returned one byte short of a real instruction and walked into an unrelated epilogue. Every patch return address has now been swept and verified.</small></li>
+      <li><strong>Training mode crash.</strong> Accounted for 18 of 25 crash logs.</li>
+      <li><strong>Silent single-step crash.</strong> A crash that produced no crash log at all, because every reporter we have only listens for access violations.</li>
+      <li><strong>Reawakening win cutscene crash.</strong> The Reawakening victory cutscene could crash on the rain effect.<br>
+          <small style="color:#777">&rarr; the cutscene casts seven rain effects at once and the effect engine never checked whether it actually got memory back for them. It does now.</small></li>
+    </ul>
+
+    <div class="stage-label">[Known issues]</div>
+    <ul class="changes">
+      <li>Back dash still opens its chain window later than forward dash. This is in the original game data, not something we introduced.</li>
+      <li>Base still has the fast snap into over-attack recovery that Evolution and Reawakening had fixed. Left as-is for now.</li>
+      <li>The imported run wind-up is not directional &mdash; it plays the forward crouch whichever way the run starts.</li>
+      <li>Zangetsu gains 50 reiryoku from activating yellow reverse where the norm is 30. Parked.</li>
+      <li>Only the up variants of Step Attack 2 carried the flashstep window. If chain-on-chain or the reverse action still happens on the down ender, removing it was not the whole fix &mdash; please report.</li>
+      <li>Step Attack 2 in Evolution may still allow the reverse action. Under investigation.</li>
+    </ul>
+
+    <div class="stage-label">[What to hammer]</div>
+    <ul class="changes">
+      <li>The new Signature 2 in Base and Evolution &mdash; loops, unreactable setups, anything that chains into itself.</li>
+      <li>Reawakening &mdash; the new enhanced-state attack on the flashstep follow-up chain.</li>
+      <li>All 15 new stages &mdash; ring-outs, floors, camera.</li>
+      <li>Versus, Training and the pause menu, on every mode, since all four crashes above were in that area.</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
