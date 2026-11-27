@@ -842,9 +842,11 @@
   function loadTrailerYT(wrap, video, btn, id) {
     var f = document.createElement('iframe');
     f.className = 'trailer-yt';
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    // YouTube's own embed: the youtube-nocookie player made visitors "sign in" before it would play
+    f.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
     f.title = 'Gameplay Trailer';
-    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
     f.allowFullscreen = true;
     video.style.display = 'none';
     btn.classList.add('hidden');
@@ -4327,6 +4329,7 @@
     <ul class="changes">
       <li>Light 2: cancel window 12 frames longer. <span class="tag-buff">BUFF</span><br>
           <small style="color:#777">→ Light 2 → delayed Light 3 or Kikon now frametraps.</small></li>
+      <li>Yellow (Chain) Reverse: size increased by 30%. <span class="tag-buff">BUFF</span></li>
     </ul>
   </div>
 
@@ -4362,6 +4365,8 @@
     <ul class="changes">
       <li>Light 2: cancel window 12 frames longer. <span class="tag-buff">BUFF</span><br>
           <small style="color:#777">→ added in V2.0. Light 2 → delayed Light 3 or Kikon now frametraps.</small></li>
+      <li>Yellow (Chain) Reverse: size increased by 30%. <span class="tag-buff">BUFF</span><br>
+          <small style="color:#777">→ added in V2.0.</small></li>
     </ul>
 
     <div class="stage-label">[Kaiser Gesang]</div>
@@ -4422,6 +4427,8 @@
     <ul class="changes">
       <li>Light 2: cancel window 12 frames longer. <span class="tag-buff">BUFF</span><br>
           <small style="color:#777">→ added in V2.0. Light 2 → delayed Light 3 or Kikon now frametraps.</small></li>
+      <li>Yellow (Chain) Reverse: size increased by 30%. <span class="tag-buff">BUFF</span><br>
+          <small style="color:#777">→ added in V2.0.</small></li>
     </ul>
 
     <div class="stage-label">[Reawakening]</div>
