@@ -1,0 +1,90 @@
+# The launcher's news, kept current: the newest uploads on
+# youtube.com/@reBalanceofSouls and the newest patch notes (this repo's
+# index.html, which is eclipseworks.org), merged into news.json, which every
+# launcher reads from this repo at each start. The script and its rules:
+# update_news.py and README.md, in the launcher repo's tools/newsfeed.
+#
+# Goes in the website repo (reBalance-Of-Souls/reBalanceOfSouls.github.io):
+#   .github/workflows/update-news.yml   this file
+#   .github/news/update_news.py         the script
+# Pushing it there is the owner's call. Its own `permissions:` below is all
+# the write access it needs.
+#
+# Until the repository variable NEWS_JOB_LIVE is "true", every run is a dry
+# run: it prints what news.json would become and commits nothing. The owner
+# sets it after checking a dry run (README, "Putting it live").
+#
+# Optional: a YouTube Data API key as the repository secret YOUTUBE_API_KEY,
+# for when YouTube refuses GitHub's servers its feed and its page.
+name: Update the launcher's news
+
+on:
+  schedule:
+    - cron: "17 * * * *"          # every hour, at 17 past
+  push:
+    branches: [main]
+    paths: [index.html]            # new patch notes: at once, not at the next hour
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what news.json would become (commit nothing)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write                  # to commit news.json
+
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.NEWS_JOB_LIVE != 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update news.json
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -- --site-file index.html
+          # A push to the patch-notes page: the page as it was before it, so the
+          # job can warn when no newer patch heading came out of the change.
+          if [ "$EVENT" = "push" ] && git fetch --quiet --no-tags --depth=1 origin "$BEFORE" 2>/dev/null &&
+             git show "$BEFORE:index.html" > "$RUNNER_TEMP/index.before.html" 2>/dev/null; then
+            set -- "$@" --page-before "$RUNNER_TEMP/index.before.html"
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 .github/news/update_news.py news.json "$@" --out "$RUNNER_TEMP/news.json"
+            echo "---- news.json as it would be:"
+            cat "$RUNNER_TEMP/news.json"
+          else
+            python3 .github/news/update_news.py news.json "$@"
+          fi
+
+      - name: Commit it when it changed
+        if: env.DRY_RUN != 'true'
+        run: |
+          if git diff --quiet -- news.json; then
+            echo "news.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json
+          git commit -m "news: the newest videos and patch notes (automatic)"
+          if ! out=$(git push origin "HEAD:$GITHUB_REF_NAME" 2>&1); then
+            echo "$out"
+            if echo "$out" | grep -qE "fetch first|non-fast-forward"; then
+              echo "::warning::$GITHUB_REF_NAME moved on meanwhile; the next run tries again"
+            else
+              echo "::error::the push failed (git's output is above: a branch protection rule, the job's permission, or the network)"
+              exit 1
+            fi
+          fi
